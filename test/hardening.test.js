@@ -44,3 +44,19 @@ test('provider base URL must be http(s)', async () => {
   const p = new Provider({ provider: 'custom', baseUrl: 'file:///tmp', model: 'm', apiKey: 'k' });
   await assert.rejects(() => p.listModels(), /http|格式/i);
 });
+
+const { SourceStore } = require('../src/engine/sources');
+
+test('writeExtension rejects dangerous scripts and stays in the plugin dir', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'omniseek-src-'));
+  const store = new SourceStore(dir, { registerPlugin() {} }, null);
+  assert.throws(() => store.writeExtension('evil.js', "require('node:child_process').exec('id')"), /危险/);
+  const escaped = store.writeExtension('../escape.js', 'module.exports = { id: "ok-plugin", name: "X", async search() { return []; } }');
+  assert.equal(escaped, 'escape.js');
+  assert.ok(fs.existsSync(path.join(dir, 'plugins', 'escape.js')));
+  assert.ok(!fs.existsSync(path.join(dir, 'escape.js')));
+  assert.ok(!fs.existsSync(path.join(path.dirname(dir), 'escape.js')));
+  const name = store.writeExtension('../good-pack.json', JSON.stringify({ name: 'p', sources: [{ id: 'g1', name: 'G', url: 'https://example.com?q={q}', parse: { list: 'a' } }] }));
+  assert.equal(name, 'good-pack.json');
+  assert.ok(fs.existsSync(path.join(dir, 'plugins', 'good-pack.json')));
+});

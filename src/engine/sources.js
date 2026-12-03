@@ -169,13 +169,16 @@ class SourceStore {
   install(file) { fs.copyFileSync(path.join(this.galleryDir, path.basename(file)), path.join(this.pluginDir, path.basename(file))); this.load(); }
   uninstall(file) { fs.rmSync(path.join(this.pluginDir, path.basename(file)), { force: true }); this.load(); }
   writeExtension(filename, content) {
-    const f = path.basename(filename).replace(/[^\w.\-]/g, '_');
-    if (!/\.(js|json)$/.test(f)) throw new Error('扩展文件必须是 .js 或 .json');
+    const f = path.basename(String(filename)).replace(/[^\w.\-]/g, '_');
+    if (f === '' || f.startsWith('.') || !/^\w[\w.\-]*\.(js|json)$/.test(f)) throw new Error('扩展文件必须是 .js 或 .json');
     if (f.endsWith('.json')) JSON.parse(content);
-    if (f.endsWith('.js') && /\b(require\s*\(\s*['"]child_process|process\.exit|eval\s*\(|Function\s*\(|fs\.rmSync|fs\.unlink)/.test(content)) {
+    if (f.endsWith('.js') && /\b(require\s*\(\s*['"](?:node:)?(?:child_process|vm|worker_threads|dgram|cluster)['"]|process\.exit|eval\s*\(|Function\s*\(|fs\.rmSync|fs\.unlink|process\.binding|process\.dlopen)/.test(content)) {
       throw new Error('扩展脚本含有不允许的危险调用');
     }
-    fs.writeFileSync(path.join(this.pluginDir, f), content);
+    const dest = path.join(this.pluginDir, f);
+    const root = path.resolve(this.pluginDir);
+    if (!path.resolve(dest).startsWith(root + path.sep)) throw new Error('扩展路径非法');
+    fs.writeFileSync(dest, content);
     this.load();
     return f;
   }
