@@ -71,3 +71,19 @@ test('extractJson takes the first complete object, not the last brace', () => {
   assert.deepEqual(extractJson('[1,2,3] extra'), [1, 2, 3]);
   assert.throws(() => extractJson('no json here'), SyntaxError);
 });
+
+const { Library } = require('../src/engine/sources');
+
+test('library and source files are written owner-readable only', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'omniseek-lib-'));
+  const file = path.join(dir, 'library.json');
+  const lib = new Library(file);
+  lib.addHistory({ q: 'secret-query' });
+  const mode = fs.statSync(file).mode & 0o777;
+  assert.equal(mode, 0o600);
+  assert.ok(!fs.existsSync(file + '.tmp'));
+  const store = new SourceStore(dir, { registerPlugin() {} }, null);
+  store.upsert({ id: 'priv-src', name: 'P', url: 'https://example.com?q={q}', parse: { list: 'a', fields: { title: 't' } } });
+  const srcMode = fs.statSync(path.join(dir, 'sources.json')).mode & 0o777;
+  assert.equal(srcMode, 0o600);
+});

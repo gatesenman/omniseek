@@ -28,7 +28,13 @@ function validate(s, { strict = false } = {}) {
 }
 
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
-const writeJson = (f, d) => { fs.writeFileSync(f + '.tmp', JSON.stringify(d, null, 1)); fs.renameSync(f + '.tmp', f); };
+const writeJson = (f, d) => {
+  const tmp = f + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(d, null, 1));
+  try { fs.chmodSync(tmp, 0o600); } catch {}
+  fs.renameSync(tmp, f);
+  try { fs.chmodSync(f, 0o600); } catch {}
+};
 
 class HealthStore {
   constructor(file) { this.file = file; this.d = readJson(file, {}); this.t = null; }
