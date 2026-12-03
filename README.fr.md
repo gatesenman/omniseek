@@ -16,6 +16,14 @@ OmniSeek (万搜) fournit une IU de bureau pour la recherche, les dimensions IA,
 
 *Assistant IA / Copilot WanSou*
 
+![Santé des sources : totaux, santé par catégorie et échecs de récupération](docs/screenshots/03-source-health.png)
+
+*Santé des sources : totaux, santé par catégorie et échecs de récupération*
+
+![Paramètres : services de modèles, options générales et centre IA](docs/screenshots/04-settings.png)
+
+*Paramètres : services de modèles, options générales et centre IA*
+
 ## Fonctionnalités
 
 - IU de bureau pour la recherche, les dimensions IA, la bibliothèque de sources, les greffons et les réglages, avec des cartes de résultats et une barre latérale de résumé IA.

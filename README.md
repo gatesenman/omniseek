@@ -16,6 +16,14 @@ OmniSeek (万搜) provides a desktop UI for search, AI dimensions, a source libr
 
 *AI assistant / WanSou Copilot*
 
+![Source health dashboard: totals, category health, and fetch failures](docs/screenshots/03-source-health.png)
+
+*Source health dashboard: totals, category health, and fetch failures*
+
+![Settings: model providers, general options, and AI routing](docs/screenshots/04-settings.png)
+
+*Settings: model providers, general options, and AI routing*
+
 ## Features
 
 - Desktop UI for search, AI dimensions, source library, plugins, and settings, with result cards and an AI summary sidebar.

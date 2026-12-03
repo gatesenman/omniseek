@@ -16,6 +16,14 @@ O OmniSeek (万搜) fornece uma IU de ambiente de trabalho para pesquisa, dimens
 
 *Assistente de IA / Copilot WanSou*
 
+![Saúde das fontes: totais, saúde por categoria e falhas de obtenção](docs/screenshots/03-source-health.png)
+
+*Saúde das fontes: totais, saúde por categoria e falhas de obtenção*
+
+![Definições: serviços de modelos, opções gerais e centro de IA](docs/screenshots/04-settings.png)
+
+*Definições: serviços de modelos, opções gerais e centro de IA*
+
 ## Funcionalidades
 
 - IU de ambiente de trabalho para pesquisa, dimensões de IA, biblioteca de fontes, extensões e definições, com cartões de resultados e uma barra lateral de resumo de IA.
