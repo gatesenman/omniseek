@@ -21,3 +21,26 @@ test('validate rejects non-http source urls even in non-strict mode', () => {
   const ok = validate({ id: 'ok-src', name: 'X', type: 'html', url: 'https://x.com?q={qe}', parse: { list: 'a', fields: { title: 'a', url: 'a@href' } } }, { strict: true });
   assert.equal(ok.url, 'https://x.com?q={qe}');
 });
+
+const http = require('http');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { fetchText } = require('../src/engine/netfetch');
+const { Provider } = require('../src/engine/providers');
+
+test('fetchText serves http and refuses file URLs', async () => {
+  const srv = http.createServer((req, res) => { res.end('hello-body'); }).listen(0);
+  const port = srv.address().port;
+  const r = await fetchText(`http://127.0.0.1:${port}/`, {}, 2000);
+  assert.equal(r.text, 'hello-body');
+  srv.close();
+  const secret = path.join(os.tmpdir(), 'omniseek-secret.txt');
+  fs.writeFileSync(secret, 'leaked-key');
+  await assert.rejects(() => fetchText('file://' + secret, {}, 2000), /http/i);
+});
+
+test('provider base URL must be http(s)', async () => {
+  const p = new Provider({ provider: 'custom', baseUrl: 'file:///tmp', model: 'm', apiKey: 'k' });
+  await assert.rejects(() => p.listModels(), /http|格式/i);
+});
