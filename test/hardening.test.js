@@ -60,3 +60,14 @@ test('writeExtension rejects dangerous scripts and stays in the plugin dir', () 
   assert.equal(name, 'good-pack.json');
   assert.ok(fs.existsSync(path.join(dir, 'plugins', 'good-pack.json')));
 });
+
+const { extractJson } = require('../src/engine/providers');
+
+test('extractJson takes the first complete object, not the last brace', () => {
+  const got = extractJson('prefix {"a":1} trailing {not json} more}');
+  assert.deepEqual(got, { a: 1 });
+  const fenced = extractJson('```json\n{"ok":true}\n``` and {"no":false}');
+  assert.deepEqual(fenced, { ok: true });
+  assert.deepEqual(extractJson('[1,2,3] extra'), [1, 2, 3]);
+  assert.throws(() => extractJson('no json here'), SyntaxError);
+});

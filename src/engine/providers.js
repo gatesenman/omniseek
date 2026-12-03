@@ -159,7 +159,12 @@ class Provider {
 function extractJson(s) {
   s = String(s).replace(/<think>[\s\S]*?<\/think>/g, '');
   const f = s.match(/```(?:json)?\s*([\s\S]*?)```/); if (f) s = f[1];
-  const i = s.indexOf('{'), j = s.lastIndexOf('}');
-  return JSON.parse(i >= 0 ? s.slice(i, j + 1) : s);
+  const start = s.search(/[\[{]/);
+  if (start < 0) return JSON.parse(s);
+  // Parse the first complete object/array, not from the first "{" to the last "}".
+  for (let end = start + 1; end <= s.length; end++) {
+    try { return JSON.parse(s.slice(start, end)); } catch {}
+  }
+  return JSON.parse(s.slice(start));
 }
 module.exports = { PRESETS, Provider, extractJson };
