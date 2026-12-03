@@ -1,6 +1,7 @@
 'use strict';
 const fs = require('fs'); const path = require('path');
 const builtin = require('../sources/builtin.json');
+const { assertHttpUrl } = require('./httpurl');
 
 const KINDS = new Set(['web', 'wiki', 'qa', 'news', 'book', 'video', 'music', 'image', 'software', 'package', 'code', 'paper', 'report', 'data']);
 const TYPES = new Set(['json', 'html', 'xml', 'regex', 'jsonp']);
@@ -11,10 +12,11 @@ function validate(s, { strict = false } = {}) {
   if (!s.name || String(s.name).trim().length < 1) throw new Error('来源缺少 name');
   if (!s.url && !s.request && !s.plugin && !s.site) throw new Error(`来源 ${s.id} 缺少 url/request/site/plugin`);
   if (!s.plugin && !s.site && !s.parse?.list) throw new Error(`来源 ${s.id} 缺少 parse.list`);
+  if (s.url) assertHttpUrl(s.url, { allowPlaceholders: true });
+  if (s.request && s.request.url) assertHttpUrl(s.request.url, { allowPlaceholders: true });
   if (strict) {
     if (s.kind && !KINDS.has(s.kind)) throw new Error(`未知 kind: ${s.kind}`);
     if (s.type && !TYPES.has(s.type)) throw new Error(`未知 type: ${s.type}`);
-    if (s.url && !/^https?:\/\//i.test(s.url) && !/\{q/.test(s.url)) throw new Error('url 须以 http(s):// 开头或含查询占位符');
     if (s.site && /[<>\s]/.test(s.site)) throw new Error('site 域名非法');
     if (s.parse?.fields && typeof s.parse.fields !== 'object') throw new Error('parse.fields 须为对象');
     // 拒绝明显危险的脚本字段
