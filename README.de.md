@@ -16,6 +16,14 @@ OmniSeek (万搜) stellt eine Desktop-Oberfläche für Suche, KI-Dimensionen, ei
 
 *KI-Assistent / WanSou Copilot*
 
+![Quellen-Gesundheit: Gesamtzahlen, Gesundheit nach Kategorie und Abruffehler](docs/screenshots/03-source-health.png)
+
+*Quellen-Gesundheit: Gesamtzahlen, Gesundheit nach Kategorie und Abruffehler*
+
+![Einstellungen: Modellanbieter, allgemeine Optionen und KI-Zentrale](docs/screenshots/04-settings.png)
+
+*Einstellungen: Modellanbieter, allgemeine Optionen und KI-Zentrale*
+
 ## Funktionen
 
 - Desktop-Oberfläche für Suche, KI-Dimensionen, Quellenbibliothek, Erweiterungen und Einstellungen, mit Ergebniskarten und einer KI-Zusammenfassungsseitenleiste.
