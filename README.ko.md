@@ -12,6 +12,10 @@ OmniSeek(万搜)는 검색, AI 차원, 소스 라이브러리, 플러그인, 설
 
 *OmniSeek 万搜 홈: 다중 소스 검색*
 
+![AI 어시스턴트 / 만수 Copilot](docs/screenshots/02-copilot.png)
+
+*AI 어시스턴트 / 만수 Copilot*
+
 ## 기능
 
 - 검색, AI 차원, 소스 라이브러리, 플러그인, 설정용 데스크톱 UI. 결과 카드와 AI 요약 사이드바가 있습니다.
