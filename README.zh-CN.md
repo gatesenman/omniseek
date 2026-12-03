@@ -12,6 +12,10 @@ AI 驱动的多平台联合搜索桌面工具：一次查询分发到数百个�
 
 *OmniSeek 万搜首页：多来源搜索*
 
+![AI 助手 / 万搜 Copilot](docs/screenshots/02-copilot.png)
+
+*AI 助手 / 万搜 Copilot*
+
 ## 功能特性
 
 - 桌面界面涵盖搜索、AI 维度、来源库、插件与设置，并有结果卡片和 AI 摘要侧栏。

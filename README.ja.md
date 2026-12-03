@@ -12,6 +12,10 @@ OmniSeek（万搜）は、検索、AI 次元、ソースライブラリ、プラ
 
 *OmniSeek 万搜 ホーム：マルチソース検索*
 
+![AI アシスタント / 万搜 Copilot](docs/screenshots/02-copilot.png)
+
+*AI アシスタント / 万搜 Copilot*
+
 ## 機能
 
 - 検索、AI 次元、ソースライブラリ、プラグイン、設定向けのデスクトップ UI。結果カードと AI 要約サイドバー付き。

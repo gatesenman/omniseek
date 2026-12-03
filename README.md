@@ -12,6 +12,10 @@ OmniSeek (万搜) provides a desktop UI for search, AI dimensions, a source libr
 
 *OmniSeek 万搜 home: multi-source search*
 
+![AI assistant / WanSou Copilot](docs/screenshots/02-copilot.png)
+
+*AI assistant / WanSou Copilot*
+
 ## Features
 
 - Desktop UI for search, AI dimensions, source library, plugins, and settings, with result cards and an AI summary sidebar.

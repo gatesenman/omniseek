@@ -12,6 +12,10 @@ OmniSeek (万搜) fournit une IU de bureau pour la recherche, les dimensions IA,
 
 *Accueil OmniSeek 万搜 : recherche multi-sources*
 
+![Assistant IA / Copilot WanSou](docs/screenshots/02-copilot.png)
+
+*Assistant IA / Copilot WanSou*
+
 ## Fonctionnalités
 
 - IU de bureau pour la recherche, les dimensions IA, la bibliothèque de sources, les greffons et les réglages, avec des cartes de résultats et une barre latérale de résumé IA.
