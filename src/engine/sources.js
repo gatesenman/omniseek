@@ -1,6 +1,7 @@
 'use strict';
 const fs = require('fs'); const path = require('path');
 const builtin = require('../sources/builtin.json');
+const { assertHttpUrl } = require('./httpurl');
 
 const KINDS = new Set(['web', 'wiki', 'qa', 'news', 'book', 'video', 'music', 'image', 'software', 'package', 'code', 'paper', 'report', 'data']);
 const TYPES = new Set(['json', 'html', 'xml', 'regex', 'jsonp']);
@@ -11,10 +12,11 @@ function validate(s, { strict = false } = {}) {
   if (!s.name || String(s.name).trim().length < 1) throw new Error('来源缺少 name');
   if (!s.url && !s.request && !s.plugin && !s.site) throw new Error(`来源 ${s.id} 缺少 url/request/site/plugin`);
   if (!s.plugin && !s.site && !s.parse?.list) throw new Error(`来源 ${s.id} 缺少 parse.list`);
+  if (s.url) assertHttpUrl(s.url, { allowPlaceholders: true });
+  if (s.request && s.request.url) assertHttpUrl(s.request.url, { allowPlaceholders: true });
   if (strict) {
     if (s.kind && !KINDS.has(s.kind)) throw new Error(`未知 kind: ${s.kind}`);
     if (s.type && !TYPES.has(s.type)) throw new Error(`未知 type: ${s.type}`);
-    if (s.url && !/^https?:\/\//i.test(s.url) && !/\{q/.test(s.url)) throw new Error('url 须以 http(s):// 开头或含查询占位符');
     if (s.site && /[<>\s]/.test(s.site)) throw new Error('site 域名非法');
     if (s.parse?.fields && typeof s.parse.fields !== 'object') throw new Error('parse.fields 须为对象');
     // 拒绝明显危险的脚本字段
@@ -26,7 +28,13 @@ function validate(s, { strict = false } = {}) {
 }
 
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
-const writeJson = (f, d) => { fs.writeFileSync(f + '.tmp', JSON.stringify(d, null, 1)); fs.renameSync(f + '.tmp', f); };
+const writeJson = (f, d) => {
+  const tmp = f + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(d, null, 1));
+  try { fs.chmodSync(tmp, 0o600); } catch {}
+  fs.renameSync(tmp, f);
+  try { fs.chmodSync(f, 0o600); } catch {}
+};
 
 class HealthStore {
   constructor(file) { this.file = file; this.d = readJson(file, {}); this.t = null; }
@@ -167,13 +175,16 @@ class SourceStore {
   install(file) { fs.copyFileSync(path.join(this.galleryDir, path.basename(file)), path.join(this.pluginDir, path.basename(file))); this.load(); }
   uninstall(file) { fs.rmSync(path.join(this.pluginDir, path.basename(file)), { force: true }); this.load(); }
   writeExtension(filename, content) {
-    const f = path.basename(filename).replace(/[^\w.\-]/g, '_');
-    if (!/\.(js|json)$/.test(f)) throw new Error('扩展文件必须是 .js 或 .json');
+    const f = path.basename(String(filename)).replace(/[^\w.\-]/g, '_');
+    if (f === '' || f.startsWith('.') || !/^\w[\w.\-]*\.(js|json)$/.test(f)) throw new Error('扩展文件必须是 .js 或 .json');
     if (f.endsWith('.json')) JSON.parse(content);
-    if (f.endsWith('.js') && /\b(require\s*\(\s*['"]child_process|process\.exit|eval\s*\(|Function\s*\(|fs\.rmSync|fs\.unlink)/.test(content)) {
+    if (f.endsWith('.js') && /\b(require\s*\(\s*['"](?:node:)?(?:child_process|vm|worker_threads|dgram|cluster)['"]|process\.exit|eval\s*\(|Function\s*\(|fs\.rmSync|fs\.unlink|process\.binding|process\.dlopen)/.test(content)) {
       throw new Error('扩展脚本含有不允许的危险调用');
     }
-    fs.writeFileSync(path.join(this.pluginDir, f), content);
+    const dest = path.join(this.pluginDir, f);
+    const root = path.resolve(this.pluginDir);
+    if (!path.resolve(dest).startsWith(root + path.sep)) throw new Error('扩展路径非法');
+    fs.writeFileSync(dest, content);
     this.load();
     return f;
   }

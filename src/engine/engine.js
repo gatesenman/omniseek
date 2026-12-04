@@ -3,6 +3,7 @@ const { EventEmitter } = require('events');
 const { HostPool } = require('./pool');
 const { parse, fill } = require('./parser');
 const { Aggregator } = require('./rank');
+const { fetchText, fetchWithRetry } = require('./netfetch');
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OmniSeek/2.3';
 
@@ -10,52 +11,7 @@ function siteConfig(site, engine = 'bing') {
   const s = encodeURIComponent(site);
   if (engine === 'baidu') return { type: 'html', url: 'https://www.baidu.com/s?wd={qe}%20site%3A' + s + '&rn=20', parse: { list: 'div.result[mu], div.c-container[mu]', fields: { title: 'h3', url: { attr: 'mu' }, snippet: '[class*=content-right], .c-abstract, [class*=summary]' } }, _fallback: true };
   if (engine === 'ddg') return { type: 'html', url: 'https://html.duckduckgo.com/html/?q={qe}+site%3A' + s, decode: ['url'], parse: { list: '.result', fields: { title: '.result__a', url: { sel: '.result__a', attr: 'href', regex: 'uddg=([^&]+)' }, snippet: '.result__snippet' } }, _fallback: true };
-  return { type: 'html', url: 'https://www.bing.com/search?q={qe}+site%3A' + s + '&count=20&setlang=zh-CN', parse: { list: 'li.b_algo', fields: { title: 'h2', url: 'h2 a@href', snippet: '.b_caption p, p' } }, _fallback: true };
-}
-
-function sleep(ms, signal) {
-  return new Promise((res, rej) => {
-    if (signal?.aborted) return rej(Object.assign(new Error('已取消'), { name: 'AbortError' }));
-    const t = setTimeout(res, ms);
-    const on = () => { clearTimeout(t); rej(Object.assign(new Error('已取消'), { name: 'AbortError' })); };
-    signal?.addEventListener('abort', on, { once: true });
-  });
-}
-
-async function fetchText(url, opt, timeout, signal) {
-  const ac = new AbortController();
-  const onParent = () => ac.abort();
-  if (signal) {
-    if (signal.aborted) throw Object.assign(new Error('已取消'), { name: 'AbortError' });
-    signal.addEventListener('abort', onParent, { once: true });
-  }
-  const t = setTimeout(() => ac.abort(), timeout);
-  try {
-    const res = await fetch(url, { ...opt, signal: ac.signal, redirect: 'follow' });
-    if (!res.ok) {
-      const err = new Error('HTTP ' + res.status);
-      err.status = res.status;
-      throw err;
-    }
-    return { text: await res.text(), finalUrl: res.url, status: res.status };
-  } finally {
-    clearTimeout(t);
-    signal?.removeEventListener('abort', onParent);
-  }
-}
-
-/** 429/503 退避重试；其它错误直接抛出 */
-async function fetchWithRetry(url, opt, timeout, signal, retries = 2) {
-  let last;
-  for (let i = 0; i <= retries; i++) {
-    try {
-      return await fetchText(url, opt, timeout, signal);
-    } catch (e) {
-      last = e;
-      if (e.name === 'AbortError') throw e;
-      const retryable = e.status === 429 || e.status === 503 || e.status === 502 || /ECONNRESET|ETIMEDOUT|fetch failed/i.test(e.message || '');
-      if (!retryable || i === retries) throw e;
-      const wait = Math.min(4000, 400 * Math.pow(2, i)) + Math.random() * 200;
+  return { type: 'html', url: 'https://www.bing.com/search?q={qe}+site%3A' + s + '&count=20&setlang=zh-CN', parse: { list: 'li.b_algo', fields: { title: 'h2', url: 'h2 a@
       await sleep(wait, signal);
     }
   }

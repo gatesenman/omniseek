@@ -1,4 +1,5 @@
 'use strict';
+const { assertHttpUrl } = require('./httpurl');
 // 模型服务商预设 + 统一调用（OpenAI 兼容 / Anthropic 原生 / Gemini 原生）
 const PRESETS = [
   // 国际
@@ -30,7 +31,7 @@ const PRESETS = [
   { id: 'custom', name: '自定义 OpenAI 兼容', group: '自定义', kind: 'openai', baseUrl: '', models: [] },
 ];
 
-const trim = (u) => String(u || '').replace(/\/+$/, '');
+const trim = (u) => assertHttpUrl(String(u || '').replace(/\/+$/, ''));
 async function readSSE(res, onData) {
   const dec = new TextDecoder(); let buf = '';
   for await (const chunk of res.body) {
@@ -158,7 +159,12 @@ class Provider {
 function extractJson(s) {
   s = String(s).replace(/<think>[\s\S]*?<\/think>/g, '');
   const f = s.match(/```(?:json)?\s*([\s\S]*?)```/); if (f) s = f[1];
-  const i = s.indexOf('{'), j = s.lastIndexOf('}');
-  return JSON.parse(i >= 0 ? s.slice(i, j + 1) : s);
+  const start = s.search(/[\[{]/);
+  if (start < 0) return JSON.parse(s);
+  // Parse the first complete object/array, not from the first "{" to the last "}".
+  for (let end = start + 1; end <= s.length; end++) {
+    try { return JSON.parse(s.slice(start, end)); } catch {}
+  }
+  return JSON.parse(s.slice(start));
 }
 module.exports = { PRESETS, Provider, extractJson };
